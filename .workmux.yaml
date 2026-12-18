@@ -1,0 +1,11 @@
+# workmux: what this project's worktree windows run. Hooks are inherited from
+# ~/.config/workmux/config.yaml unless a key is redefined here — to ADD one,
+# list "<global>" first. Reference: workmux config reference
+panes:
+  - command: <agent>
+    focus: true
+  # --close-pane: the pane goes once everything is up and direnv is trusted here;
+  # it stays, with the reason, when anything needs looking at. Drop the flag to
+  # keep the status table in the window.
+  - command: wt svc up --close-pane
+    split: horizontal

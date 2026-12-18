@@ -1,0 +1,14 @@
+# gitleaks: the default rules. Read by the pre-commit hook (.githooks/pre-commit).
+# An exception names WHAT is allowed, never a whole file.
+
+[extend]
+useDefault = true
+
+# Anonymised LinkedIn captures in tests/fixtures/: the attribute
+# `componentkey="…"` (a uuid or a `JobDetails…`) is an identifier in the page's DOM, not a
+# credential, and generic-api-key mistakes it for one because of the word "key".
+[[allowlists]]
+description = "LinkedIn componentkey in the fixtures"
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+regexes = ['''componentkey="([0-9a-f-]{36}|JobDetails[A-Za-z0-9_-]*)"''']

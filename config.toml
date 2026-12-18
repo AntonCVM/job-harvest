@@ -1,0 +1,255 @@
+# The job-harvest engine: the same for whoever uses it. The personal side of each search
+# (posting filter, Mapa TIC area, CV categories, signal criteria, mailbox and contact) is in
+# <config>/profile.toml, outside the repo; the template is profile.example/.
+
+[http]
+timeout = 20
+delay = 0.7
+# Your `contact` from profile.toml is appended in parentheses.
+user_agent = "job-harvest/0.1"
+
+[captures]
+# Retention of processed captures in <data>/captures/: the `keep` most recent are always kept;
+# the rest are deleted once they have been there `max_age_days` days.
+keep = 10
+max_age_days = 30
+
+[evidence]
+# Retention of <data>/evidence/, the pages `harvest platforms` downloads. Like the captures',
+# it exists only for debugging: the proof of each fact is the literal quote left in the log,
+# so deleting these files deletes no data.
+keep = 10
+max_age_days = 30
+
+[tracking]
+# Thresholds of the `harvest status` dashboard ("To decide"), in days without moving.
+silence_days = 21 # applied with no reply for this long: give it up as dead?
+detected_days = 7 # detected and undecided for this long: apply or discard?
+
+# Catalog of tracking events: what can happen to an application. Each event is a line under
+# "Updates" and, if it declares `status`, moves the note by itself. `fields` are the attributes
+# it accepts, always optional: without a value they are written as "?", which is information
+# (an interview scheduled without a date can be searched for). `values.<field>` closes an
+# attribute's vocabulary: outside the list nothing is written, so the figures do not depend on
+# how it was typed. Extending this is adding a table or a value here, with no code change. What
+# each one means: docs/application-tracking.md.
+#
+# `applies_to` says which notes it is written in: `posting` (<data>/notes/postings/, the
+# default) or `company` (<data>/notes/companies/, `harvest company log`). In a company nothing
+# moves a status: only the attribute named by `projects` is projected to the frontmatter.
+[events.submitted]
+desc = "application sent"
+status = "applied"
+fields = ["via"]
+values.via = ["ats", "email", "linkedin", "form", "tecnoempleo"]
+
+[events.ack]
+applies_to = ["posting", "company"]
+desc = "acknowledgement of receipt or automatic reply; you are still waiting, does not move the note"
+
+[events.viewed]
+desc = "the portal says the company opened the application; you are still waiting, does not move the note"
+
+[events.contact]
+applies_to = ["posting", "company"]
+desc = "a person writes: questions, availability, next step"
+status = "active"
+
+[events.assessment]
+desc = "technical assessment proposed"
+status = "active"
+fields = ["deadline"]
+
+[events.interview]
+desc = "interview scheduled"
+status = "active"
+fields = ["when"]
+
+[events.offer]
+desc = "salary offer on the table"
+status = "active"
+fields = ["salary"]
+
+[events.rejected]
+applies_to = ["posting", "company"]
+desc = "they say no"
+status = "closed"
+outcome = "rejected"
+
+[events.discard]
+desc = "you discard it yourself without applying"
+status = "closed"
+outcome = "discarded"
+
+[events.silence]
+desc = "given up as dead: sent and no reply"
+status = "closed"
+outcome = "no-response"
+
+[events.withdrawn]
+desc = "you withdraw the application, or the posting disappears from the board"
+status = "closed"
+outcome = "withdrawn"
+
+[events.accepted]
+desc = "offer accepted"
+status = "closed"
+outcome = "accepted"
+
+[events.description]
+desc = "the posting's description changed (written by ingest, with the capture as source)"
+
+[events.reposted]
+desc = "the portal or the company's board published it again (written by ingest and jobs)"
+
+[events.baseline]
+desc = "its board already listed it before it was recorded (written by jobs): its `detected` does not say when it was published"
+
+[events.unlisted]
+desc = "no longer on the company's board (written by jobs); closes nothing, only warns"
+
+[events.platform]
+desc = "which ATS is behind the application; written by `harvest platforms`, quoting the proof"
+fields = ["name"]
+values.name = [
+  "ashby",
+  "bizneo",
+  "factorial",
+  "greenhouse",
+  "hiringroom",
+  "lever",
+  "personio",
+  "recruitee",
+  "smartrecruiters",
+  "teamtailor",
+  "viterbit",
+  "workable",
+  "workday",
+]
+
+[events.void]
+applies_to = ["posting", "company"]
+desc = "the record was wrong: voids an earlier line, which stays written"
+fields = ["voids"]                                                        # "YYYY-MM-DD event" of the line that stops counting
+
+[events.other]
+applies_to = ["posting", "company"]
+desc = "does not fit the catalog; if it repeats, an event is missing"
+
+# Company events (<data>/notes/companies/<slug>.md). The vocabulary of `platform` is that of
+# [events.platform] plus `page` (the company's own careers page, no ATS); a test watches it.
+[events.board]
+applies_to = ["company"]
+desc = "where it lists its postings and how to apply; the proof, in the detail"
+fields = ["platform", "listing", "channel", "contact"]
+values.platform = [
+  "ashby",
+  "bizneo",
+  "factorial",
+  "greenhouse",
+  "hiringroom",
+  "lever",
+  "personio",
+  "recruitee",
+  "smartrecruiters",
+  "teamtailor",
+  "viterbit",
+  "workable",
+  "workday",
+  "page",
+]
+values.channel = ["ats", "form", "email"]
+
+[events.board-removed]
+applies_to = ["company"]
+desc = "a board stops being valid (changed ATS, the page closed): `jobs` stops reading it"
+fields = ["platform"]
+values.platform = [
+  "ashby",
+  "bizneo",
+  "factorial",
+  "greenhouse",
+  "hiringroom",
+  "lever",
+  "personio",
+  "recruitee",
+  "smartrecruiters",
+  "teamtailor",
+  "viterbit",
+  "workable",
+  "workday",
+  "page",
+]
+
+[events.board-changed]
+applies_to = ["company"]
+desc = "the company's own careers page changed (written by jobs): check for new postings"
+
+[events.board-reviewed]
+applies_to = ["company"]
+desc = "someone looked at the page that changed; what they found (postings recorded or nothing), in the detail"
+
+[events.analysis]
+applies_to = ["company"]
+desc = "what the company is, one aspect per line (activity, stack, team, signals, contact), with quotes"
+
+# A fact for or against one of your criteria, with its proof in the detail. Written by the agent
+# that analyses (docs/analyze-company.md); with them you decide the priority in aggregate
+# (`harvest company list`). What counts for or against each criterion is yours: [criteria] of
+# profile.toml (`harvest profile`). `cv` is the category it affects; its vocabulary is the
+# categories of [forms] in profile.toml, which the loader puts here.
+[events.signal]
+applies_to = ["company"]
+desc = "a fact for or against one of your criteria; the proof, in the detail"
+fields = ["criterion", "direction", "cv"]
+values.criterion = [
+  "stack",
+  "role",
+  "work-mode",
+  "hiring",
+  "seniority",
+  "unsolicited",
+]
+values.direction = ["for", "against"]
+
+[events.priority]
+applies_to = ["company"]
+desc = "how interesting it is for an unsolicited application; you decide it, with the signals"
+fields = ["value"]
+values.value = ["a", "b", "c"]
+projects = "value"
+
+[events.unsolicited]
+applies_to = ["company"]
+desc = "application with no specific posting"
+fields = ["via"]
+values.via = ["email", "form", "linkedin"]
+
+# Where a fact in the log comes from. Every event accepts the `source` attribute, shaped
+# `type:identifier`, and the type has to be here: a closed vocabulary, like the events', so you
+# can filter without guessing how it was written. Extended by adding a line.
+[sources]
+email = "the mail's Message-ID, without <>: opened with `notmuch show id:<identifier>`"
+capture = "name of the web-capture capture, without extension: <data>/captures/<identifier>.html"
+page = "page downloaded by `harvest platforms`, without extension: <data>/evidence/<identifier>.html"
+browser = "page seen with dev-browser and saved by the agent, without extension: <data>/evidence/browser/<identifier>.html"
+form = "copy of an application form, from `harvest form save`: <data>/forms/<identifier>.json"
+
+# Application forms and cheatsheet (docs/applying.md). Each answer belongs to a question and
+# to a category: with another CV you answer something else.
+[forms]
+# The categories (one per CV) are yours: [forms] of profile.toml.
+# What kind of field it is. The same question with two different types is a badly made group.
+types = [
+  "text",
+  "paragraph",
+  "number",
+  "date",
+  "email",
+  "phone",
+  "url",
+  "select",
+  "multiple",
+  "checkbox",
+  "file",
+]

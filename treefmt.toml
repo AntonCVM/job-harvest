@@ -1,0 +1,35 @@
+# WHICH formatter each file type gets, and what is not formatted. Read by
+# `nix fmt`, the devShell and the pre-commit hook (.githooks/pre-commit), which
+# checks without rewriting. The devShell provides the binaries (flake.nix); outside
+# Nix, treefmt and these tools are installed the usual way.
+#
+# HOW each one formats is not here: ruff in [tool.ruff] of pyproject.toml, shfmt
+# in .editorconfig; the rest, with their defaults. Markdown is not formatted: it
+# is written to be read raw.
+
+excludes = ["*.lock", "flake.lock", "uv.lock", "tests/fixtures/*"]
+
+[formatter.ruff-format]
+command = "ruff"
+options = ["format", "--quiet"]
+includes = ["*.py"]
+
+[formatter.nixfmt]
+command = "nixfmt"
+includes = ["*.nix"]
+
+# Style in .editorconfig, which shfmt only reads if it gets no style options.
+[formatter.shfmt]
+command = "shfmt"
+options = ["-w"]
+includes = ["*.sh", ".envrc", ".githooks/pre-commit"]
+
+[formatter.fish_indent]
+command = "fish_indent"
+options = ["-w"]
+includes = ["*.fish"]
+
+[formatter.taplo]
+command = "taplo"
+options = ["format"]
+includes = ["*.toml"]

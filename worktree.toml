@@ -1,0 +1,16 @@
+# What every copy of this project needs to run side by side.
+# Full reference: wt project --help
+
+[ports]
+# NAME = <offset from this worktree's port base>. The fallback for a plain clone
+# lives in the run script itself (APP_PORT="${APP_PORT:-4300}"), not here.
+# APP_PORT = 0
+
+[services]
+supervisor = "script"
+# The services shared by every worktree. THE ONLY place this split is declared —
+# never write it into devenv.nix or up.sh, or a plain clone starts an app with
+# no database and blames the app.
+# watcher: a single one, in the main worktree. Worktrees share the data
+# (HARVEST_DATA), and two watchers would ingest the same capture at once.
+commons = ["watcher"]

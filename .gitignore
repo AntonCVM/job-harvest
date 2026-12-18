@@ -1,0 +1,24 @@
+.env.local
+.env.worktree
+.devenv*
+.direnv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Local state of the agent tools. The instructions do NOT go here: they are AGENTS.md and
+# the symlinks pointing to it, and those are versioned.
+.claude/settings.local.json
+.claude/worktrees/
+# The repo keeps nobody's data: profile and data live outside (`harvest paths`, README). These
+# are where they used to be; if they remain in an old copy, they must never be versioned.
+/raw/
+/perfil/
+# The data inside the project, for whoever works in the paddock (HARVEST_DATA=<repo>/data):
+# see paddock.example.toml. Also where the data used to be, as above.
+/data/
+/datos/
+.direnv
+.services/

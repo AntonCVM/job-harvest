@@ -1,0 +1,13 @@
+# Companies added by hand. THIS FILE IS YOURS: no command writes it.
+# What you put here prevails over what was detected automatically (<data>/detected.csv).
+#
+# Fields: name (required), web, careers_url, ats, ats_slug, ats_site, note
+# ATS with an adapter: greenhouse, lever, ashby, workable, recruitee, smartrecruiters,
+#                      teamtailor, personio, workday. Any other → the page is watched.
+# If you do not know careers_url, leave it empty: `harvest detect` tries to find it.
+
+# [[company]]
+# name = "Example Ltd."
+# web = "https://www.example.com"
+# careers_url = "https://www.example.com/careers"
+# note = "Why it is on the list."

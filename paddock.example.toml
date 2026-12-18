@@ -1,0 +1,16 @@
+# Example paddock (the agents' sandbox) for this project. A convenience, never a
+# requirement: the project runs without it (README). It is not called paddock.toml on purpose:
+# a repo that declares its own cannot join a zone that groups it with others (e.g. with the
+# repo of your CVs). Copy it as paddock.toml here, or use it as the base for your zone's; it
+# does not count until you approve it with `paddock allow`, outside any paddock.
+#
+# Inside, HOME is the paddock's and every mount appears at the same path as on the host.
+#
+# The data is NOT mounted: with its own uid, the paddock cannot write to a folder of yours
+# ([mounts] rw only grants the "other" permissions), and `paddock reset` wipes its HOME. Until
+# paddock has a data folder of its own that survives `reset`, it goes inside the project:
+# in .env.local, HARVEST_DATA=<repo path>/data (gitignored).
+
+[mounts]
+# Your profile: the agents read it (`harvest profile`), they do not write it.
+ro = ["~/.config/job-harvest"]

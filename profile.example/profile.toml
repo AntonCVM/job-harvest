@@ -1,0 +1,96 @@
+# Your search profile: the personal side of job-harvest. This is the versioned template; yours
+# lives outside the repo, in the config directory (`harvest paths`):
+#
+#   mkdir -p ~/.config/job-harvest && cp profile.example/* ~/.config/job-harvest/
+#
+# and edit <config>/profile.toml. The engine (events, sources, retentions) is in config.toml and
+# is the same for everyone. The values here are an example to change, not a recommendation.
+
+[search]
+# The mailbox where replies to applications arrive. Read by the tracking procedures
+# (docs/application-tracking.md) through `harvest profile`.
+mailbox = "your-mail@example.com"
+# How to reach you if a website wants to complain; goes in parentheses in the User-Agent.
+# Empty = nothing is added.
+contact = ""
+
+# How to reach the local mirror of the mailbox, to read the replies (step 2 of
+# docs/application-tracking.md). With mailkit (github.com/AntonCVM/mailkit), "gmail" is the
+# account's name in its config.toml; with another tool, its equivalent commands.
+[mail]
+open = "mailkit open gmail"  # mounts the mirror; asks the keyring for the passphrase
+status = "mailkit status"    # is it open? if it is, it is left alone
+notmuch = "mailkit nm gmail" # prefix: what follows are notmuch arguments
+
+# Posting filter criteria. Applied to title + location.
+# Empty lists = no filtering on that criterion.
+[filter]
+# Title words, case-insensitive. Each matches as a whole word ("ia" does not match
+# "especialista", nor "ios" "servicios"); with a trailing `*`, with any ending
+# ("integraci*": integración, integraciones). They can be several words ("machine learning").
+# At least one has to appear. Spanish words match Spanish postings.
+include = [
+  "python",
+  "backend",
+  "back-end",
+  "data",
+  "datos",
+  "analista",
+  "analyst",
+  "engineer*",
+  "ingenier*",
+  "software",
+  "developer*",
+  "desarrollador*",
+]
+# If any appears in the title, it is dropped; the same whole-word and `*` rules.
+exclude = ["prácticas", "practicas", "becari*", "internship*"]
+# Acceptable locations: a piece of the location, case-insensitive. `""` accepts those that do
+# not say where: empty or only the work mode ("Híbrido", "Presencial"). "emea", "europe"…: that
+# is how many companies say "remote from anywhere", without the word. Empty list = all.
+locations = ["remot", "", "emea", "europe", "europa", "worldwide", "anywhere"]
+
+[mapatic]
+# Filter when importing the Mapa TIC Galicia (`harvest companies pull`). Empty = all.
+# For example: provinces = ["A Coruña", "Pontevedra"]
+provinces = []
+# Sizes to keep (the map's values: "Microempresa", "Pequena Empresa",
+# "Mediana Empresa", "Gran Empresa"). Empty = all.
+sizes = []
+
+# Application forms (docs/applying.md): each answer belongs to a question and to a category,
+# because with another CV you answer something else.
+[forms]
+# One per CV. It is the category written on each captured form and the `cv` of a signal.
+# If you keep your CVs in CV_MD/CV_PDF (.env.local), the file names are these categories.
+categories = ["backend", "data"]
+# CV languages (codes). The first is the primary one: its files have no suffix; every other
+# one is `-<code>` (data.md, data-es.md). Default ["en"].
+languages = ["en"]
+
+# What counts for or against in each `signal` criterion (docs/analyze-company.md). The names
+# are the catalog's (`harvest company events`); what they mean to you, here. A criterion you
+# leave out can still be recorded, but the agent will not know what to look for.
+[criteria.stack]
+for = "technologies on your CVs"
+against = "only technologies outside them"
+
+[criteria.role]
+for = "teams that do what you are looking for"
+against = "they do not develop"
+
+[criteria.work-mode]
+for = "remote, or hybrid in your area"
+against = "on-site outside your area"
+
+[criteria.hiring]
+for = "active postings, growth"
+against = "hiring freeze, layoffs"
+
+[criteria.seniority]
+for = "they look for your level"
+against = "only levels that are not yours"
+
+[criteria.unsolicited]
+for = "they publish a channel to send a CV"
+against = "they say they do not accept them"

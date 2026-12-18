@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# pre-commit — CHECKS the commit, never rewrites it:
+#   - every staged file treefmt.toml covers is already formatted;
+#   - nothing staged looks like a secret (gitleaks, exceptions in .gitleaks.toml).
+#
+# It checks the INDEX, not the working tree, so a file staged half-formatted
+# is caught even if the copy on disk is fine. The whole index is exported to a
+# scratch dir and treefmt runs there on the staged files: per file through
+# `--stdin` is not enough, because some formatters read the file's
+# neighbours (rustfmt follows `mod x;` to x.rs and fails without it). The
+# scratch dir is in $XDG_RUNTIME_DIR — tmpfs, mode 0700, never on disk — and
+# is removed on exit. Linked into git's hooks dir by the devShell
+# (link-pre-commit.sh, next to this file); `git commit --no-verify` skips it.
+set -u
+
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+
+# The tools are the devShell's. A commit from a shell that does not have it
+# (an editor's git, lazygit opened elsewhere) loads it here; if even that
+# fails, say that nothing was checked instead of passing in silence.
+if ! command -v treefmt >/dev/null || ! command -v gitleaks >/dev/null; then
+  if [ -z "${PRE_COMMIT_REEXEC:-}" ] && command -v direnv >/dev/null; then
+    PRE_COMMIT_REEXEC=1 exec direnv exec "$root" "$0" "$@"
+  fi
+  echo "pre-commit: NOT CHECKED — treefmt/gitleaks not found (direnv not allowed here?)" >&2
+  exit 0
+fi
+
+staged=()
+while IFS= read -r -d '' f; do
+  staged+=("$f")
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+status=0
+if [ "${#staged[@]}" -gt 0 ]; then
+  tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/pre-commit.XXXXXX") || exit 1
+  trap 'rm -rf "$tmp"' EXIT
+  git checkout-index --all --prefix="$tmp/tree/"
+
+  # Formats the COPY. Not a git repo, so the tree root is treefmt.toml's dir.
+  (cd "$tmp/tree" && treefmt --quiet --no-cache --on-unmatched=debug -- "${staged[@]}") 2>"$tmp/err"
+  rc=$?
+
+  unformatted=()
+  for f in "${staged[@]}"; do
+    [ -f "$tmp/tree/$f" ] && [ ! -L "$tmp/tree/$f" ] || continue
+    git cat-file blob ":$f" | cmp -s - "$tmp/tree/$f" || unformatted+=("$f")
+  done
+
+  if [ "${#unformatted[@]}" -gt 0 ]; then
+    echo "pre-commit: not formatted (as staged for the commit):" >&2
+    printf '  %s\n' "${unformatted[@]}" >&2
+    echo "  → treefmt ${unformatted[*]} && git add …, or \`nix fmt\` for the whole tree" >&2
+    status=1
+  fi
+  if [ "$rc" -ne 0 ]; then
+    echo "pre-commit: a formatter failed (syntax error?):" >&2
+    sed 's/^/  /' "$tmp/err" >&2
+    status=1
+  fi
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --verbose --no-banner --log-level error -c .gitleaks.toml >&2; then
+  echo "pre-commit: gitleaks sees something that looks like a secret (above, redacted)." >&2
+  echo "  → if it is on purpose, a precise exception in .gitleaks.toml" >&2
+  status=1
+fi
+
+exit "$status"

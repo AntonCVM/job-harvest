@@ -1,0 +1,33 @@
+# The half of the style that does not depend on the editor: read by almost all of
+# them (nvim included) and by shfmt. Which formatter runs on what: treefmt.toml.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+# Shell: two spaces, `case` indented, `&&`/`|` at the start of the next line
+# (shfmt -i 2 -ci -bn). One section per pattern: a glob with a `/` is anchored
+# to the root as a whole.
+[*.sh]
+indent_style = space
+indent_size = 2
+switch_case_indent = true
+binary_next_line = true
+
+[.envrc]
+indent_style = space
+indent_size = 2
+switch_case_indent = true
+binary_next_line = true
+
+[.githooks/pre-commit]
+indent_style = space
+indent_size = 2
+switch_case_indent = true
+binary_next_line = true
