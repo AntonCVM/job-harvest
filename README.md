@@ -120,7 +120,7 @@ contain nothing: they only point to the document.
 | `<data>/cheatsheet.toml` | **you** (or an agent in front of you) | Answers common to every CV, exceptions per category and wrongly grouped labels. No command touches it |
 | `<data>/cache/` | `companies pull`, `detect` | HTTP cache; can be deleted |
 | `<data>/seen.sqlite` | `jobs`, `ingest` | Index: which postings were emitted, with which hash, in which note; what each board listed last time; page hashes. Rebuildable |
-| `paddock.example.toml` | the project | Example of the agents' sandbox (optional): mounts your profile read-only; the data, inside the project (`HARVEST_DATA=<repo>/data`), because with its own uid the paddock does not write to folders of yours |
+| `paddock.example.toml` | the project | Example of the agents' sandbox (optional), as a zone shared with the repo of your CVs: mounts your profile read-only, opens your mailbox as a sealed mailkit store; the data, inside the project (`HARVEST_DATA=<repo>/data`), because with its own uid the paddock does not write to folders of yours |
 | `config.toml` | the project | The engine, the same for everyone: HTTP pace, retention of captures and evidence, dashboard thresholds, catalogs of events (with their vocabularies) and of sources, form field types |
 | `<data>/raw/` | you | Raw data from what you pull by hand from a website or an export (`<source>-<what>[-<YYYY-MM-DD>].<ext>`, with the source URL and the date inside if the format allows it) |
 | `completions/harvest.fish` | you | fish completion: subcommands, options and their values; notes, events, origins and companies, asked of the command itself. A test compares it with the CLI. The `.envrc` enables it; without fish, it does nothing |

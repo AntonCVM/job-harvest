@@ -1,8 +1,16 @@
 # Example paddock (the agents' sandbox) for this project. A convenience, never a
 # requirement: the project runs without it (README). It is not called paddock.toml on purpose:
-# a repo that declares its own cannot join a zone that groups it with others (e.g. with the
-# repo of your CVs). Copy it as paddock.toml here, or use it as the base for your zone's; it
-# does not count until you approve it with `paddock allow`, outside any paddock.
+# a repo that declares its own cannot join a zone that groups it with others. Copy it, or use
+# it as the base for yours; it does not count until you approve it with `paddock allow`,
+# outside any paddock.
+#
+# The layout it assumes is a ZONE: one directory holding this repo and the repo your CVs are
+# built in, sharing one paddock, because they work together (`harvest cv` reads the CVs, and
+# an agent filling in an application needs both):
+#
+#   ~/Projects/personal/busqueda-empleo/   <- copy this file here, as paddock.toml
+#     job-harvest/
+#     <your CV repo>/
 #
 # Inside, HOME is the paddock's and every mount appears at the same path as on the host.
 #
@@ -11,6 +19,47 @@
 # paddock has a data folder of its own that survives `reset`, it goes inside the project:
 # in .env.local, HARVEST_DATA=<repo path>/data (gitignored).
 
+[paddock]
+scope = "zone"
+
 [mounts]
-# Your profile: the agents read it (`harvest profile`), they do not write it.
-ro = ["~/.config/job-harvest"]
+ro = [
+  # Your profile: the agents read it (`harvest profile`), they do not write it.
+  "~/.config/job-harvest",
+  # mailkit's config, if your mailbox is a mailkit account (below). Read-only on purpose:
+  # mailkit can run the command its config names.
+  "~/.config/mailkit",
+]
+
+[kernel]
+# Nested user namespaces: a headless Chromium printing the CVs to PDF uses them for its own
+# sandbox (without them it aborts: its setuid helper does not work under no_new_privs).
+# Drop this if your CV repo does not print with Chromium.
+userns = true
+
+# The mailbox where the replies to your applications arrive, as a mailkit account
+# (github.com/AntonCVM/mailkit) opened inside as a sealed store. The host says which store
+# backs it (in your paddock config, `[seals] sources`: "<this directory>/mail-<account>" =
+# "<mailkit root>/.cipher/<account>"); its passphrase comes from your keyring and never enters.
+# Inside: `paddock seal open mail-<account>`, then `mailkit sync <account>`. The store is never
+# mounted here and on the host at once: both take the same lock. Without mailkit, delete this
+# and the [[secrets.allow]] below, and say in [mail] of profile.toml how your mail is read.
+[[seal]]
+name = "mail-gmail"
+key = "keyring"
+at = "~/Mail/personal/gmail"
+keyring = { attrs = { mail = "you@example.com", kind = "cipher" } }
+
+# That account's app password, for `mailkit sync` (mbsync asks for it with secret-tool, and the
+# paddock's Secret Service answers with this entry, read from your keyring at that moment).
+[[secrets.allow]]
+name = "mail-gmail-password"
+attrs = { mail = "you@example.com", kind = "password" }
+mode = "deliver"
+
+# To push from inside: the remote, and the only refs that may leave. The push itself stays off
+# until `paddock grant <zone> push` (with a touch of your key and a confirmation per push).
+# [git-remote]
+# remotes = [
+#   { name = "origin", url = "git@github.com:you/job-harvest.git", push = ["main"] },
+# ]
