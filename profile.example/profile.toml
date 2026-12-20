@@ -18,9 +18,14 @@ contact = ""
 # docs/application-tracking.md). With mailkit (github.com/AntonCVM/mailkit), "gmail" is the
 # account's name in its config.toml; with another tool, its equivalent commands.
 [mail]
-open = "mailkit open gmail"  # mounts the mirror; asks the keyring for the passphrase
-status = "mailkit status"    # is it open? if it is, it is left alone
-notmuch = "mailkit nm gmail" # prefix: what follows are notmuch arguments
+open = "mailkit sync gmail"   # mounts the mirror and brings the new mail; asks the keyring
+close = "mailkit close gmail" # unmounts it, verified (the `mail` service of scripts/services)
+status = "mailkit status"     # is it open? if it is, it is left alone
+notmuch = "mailkit nm gmail"  # prefix: what follows are notmuch arguments
+# In a paddock zone with the mailbox as a sealed store (paddock.example.toml), the paddock
+# opens it, not mailkit:
+#   open = "paddock seal open mail-gmail && mailkit sync gmail"
+#   close = "paddock seal close mail-gmail"
 
 # Posting filter criteria. Applied to title + location.
 # Empty lists = no filtering on that criterion.

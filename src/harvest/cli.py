@@ -948,7 +948,7 @@ def cmd_profile(cfg: cfgmod.Config, args: argparse.Namespace) -> int:
     print(f"mailbox     {cfg.profile.mailbox or '(not set: [search] mailbox)'}")
     print(f"user-agent  {cfg.http.user_agent}")
     print("mail")
-    for key in ("open", "status", "notmuch"):
+    for key in ("open", "close", "status", "notmuch"):
         print(f"  {key:10}{cfg.profile.mail.get(key) or '(not set: [mail])'}")
     print(f"categories  {', '.join(cfg.forms.categories) or '(none)'}")
     print("criteria")

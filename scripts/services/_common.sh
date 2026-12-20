@@ -1,6 +1,9 @@
 # The list of services, in one place, so the three scripts cannot disagree.
 # watcher: `harvest ingest --watch`, which ingests the new captures in the mailbox.
-SERVICES=(watcher)
+# mail: the mailbox mirror, opened (and synced) with the profile's [mail] open and closed with
+#   its [mail] close. Not a process: a marker in $RUN says up.sh opened it, so stop.sh closes
+#   only what up.sh opened — a mirror that was already open may be in use by someone.
+SERVICES=(watcher mail)
 # The worktree root, absolute. The scripts cd here before sourcing this file, but
 # every path handed to another process — data dirs, sockets, pid files — must
 # still be derived from $ROOT: not every program resolves a relative path against
@@ -21,6 +24,15 @@ for f in .env.local .env.worktree; do
     set +a
   fi
 done
+
+# A command of the profile's [mail] (open, close…), as written there; empty if it is not set
+# or the profile cannot be read. Through harvest itself, so it is the same profile it uses.
+mail_cmd() {
+  [ -x .venv/bin/harvest ] || return 0
+  .venv/bin/harvest profile --json 2>/dev/null \
+    | .venv/bin/python -c 'import json, sys; print(json.load(sys.stdin)["mail"].get(sys.argv[1], ""))' "$1" 2>/dev/null \
+    || true
+}
 
 # Which services a call is about: the names given, or every service minus the
 # ones in $WT_SUPPRESS. ONE function, used by up.sh and wait.sh alike, because

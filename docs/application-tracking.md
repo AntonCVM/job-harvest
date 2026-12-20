@@ -331,10 +331,12 @@ agent should read instead of the text output.
 **2. Read the applications mail.** All replies arrive at the profile's mailbox, and they are
 read in a local mirror with notmuch. How that mirror is reached depends on each person's tool,
 so it is not written here but in `[mail]` of the profile: `harvest profile --json` gives
-`mailbox` and, in `mail`, `open` (mounts the mirror), `status` (says whether it is already
-mounted) and `notmuch` (the prefix that runs notmuch on its index). With
-[mailkit](https://github.com/AntonCVM/mailkit), for example, they are `mailkit open <account>`,
-`mailkit status` and `mailkit nm <account>`. Opening **asks the keyring for a passphrase**: it
+`mailbox` and, in `mail`, `open` (mounts the mirror, and may sync it), `close`, `status` (says
+whether it is already mounted) and `notmuch` (the prefix that runs notmuch on its index). With
+[mailkit](https://github.com/AntonCVM/mailkit), for example, they are `mailkit sync <account>`,
+`mailkit close <account>`, `mailkit status` and `mailkit nm <account>`. The project's `mail`
+service (`scripts/services/up.sh`, or `wt`) runs `open` at the start of the day, so the mirror
+may already be open. Opening **asks the keyring for a passphrase**: it
 is interactive, so the person launches it; an agent does not launch it blindly, and if `status`
 says it is already mounted it touches nothing. If the profile has no `[mail]`, ask.
 

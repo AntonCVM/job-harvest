@@ -22,6 +22,18 @@ endpoint() {
 }
 
 for s in "${SERVICES[@]}"; do
+  if [ "$s" = mail ]; then
+    # What this project knows: whether up.sh opened it. Whether the mirror is open for some
+    # other reason is the mail tool's to say ([mail] status in the profile).
+    if [ -f "$RUN/mail.opened" ]; then
+      printf 'mail\tup\topened by up.sh\t-\n'
+    elif [ -z "$(mail_cmd open)" ]; then
+      printf 'mail\tdown\tno [mail] open in the profile\t-\n'
+    else
+      printf 'mail\tdown\tnot opened by up.sh\t-\n'
+    fi
+    continue
+  fi
   if [ -f "$RUN/$s.pid" ] && kill -0 "$(cat "$RUN/$s.pid")" 2>/dev/null; then
     printf '%s\tup\tpid %s\t%s\n' "$s" "$(cat "$RUN/$s.pid")" "$(endpoint "$s")"
   elif [ -f "$RUN/$s.pid" ]; then

@@ -67,4 +67,4 @@ def test_harvest_profile_json(capsys: pytest.CaptureFixture[str]) -> None:
     assert data["mailbox"] == "your-mail@example.com"
     assert data["categories"] == ["backend", "data"]
     assert set(data["criteria"]) >= {"stack", "work-mode"}
-    assert set(data["mail"]) == {"open", "status", "notmuch"}
+    assert set(data["mail"]) == {"open", "close", "status", "notmuch"}

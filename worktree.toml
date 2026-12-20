@@ -13,4 +13,5 @@ supervisor = "script"
 # no database and blames the app.
 # watcher: a single one, in the main worktree. Worktrees share the data
 # (HARVEST_DATA), and two watchers would ingest the same capture at once.
-commons = ["watcher"]
+# mail: one mailbox mirror per person, whichever worktree reads it.
+commons = ["watcher", "mail"]

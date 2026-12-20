@@ -9,6 +9,15 @@ cd "$(dirname "$0")/../.." && . scripts/services/_common.sh
 TIMEOUT="${WT_WAIT_TIMEOUT:-120}"
 rc=0
 for s in $(targets "$@"); do
+  if [ "$s" = mail ]; then
+    # up.sh opens it synchronously: either it is open by now, or it is not configured, or
+    # up.sh already said why it failed. Nothing to wait for.
+    if [ ! -f "$RUN/mail.opened" ] && [ -n "$(mail_cmd open)" ]; then
+      echo "mail: not open (log: $RUN/mail.log)" >&2
+      rc=1
+    fi
+    continue
+  fi
   for ((i = 0; i < TIMEOUT; i++)); do
     # Ready = alive and already said "watching" (it read its config and found the mailbox). Dead
     # before that = it will not start: the rest of the timeout is not waited for.

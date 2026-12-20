@@ -9,9 +9,26 @@ set -euo pipefail
 cd "$(dirname "$0")/../.." && . scripts/services/_common.sh
 mkdir -p "$RUN"
 
+rc=0
 for s in $(targets "$@"); do
   if [ -f "$RUN/$s.pid" ] && kill -0 "$(cat "$RUN/$s.pid")" 2>/dev/null; then continue; fi
   case "$s" in
+    mail)
+      # Already opened by an earlier up.sh: nothing to do. Without [mail] open in the profile
+      # there is no mirror to open, and that is not an error. A failed open (a locked keyring,
+      # say) is reported and not retried; the log says why.
+      [ -f "$RUN/mail.opened" ] && continue
+      cmd=$(mail_cmd open)
+      if [ -z "$cmd" ]; then
+        echo "mail: no [mail] open in the profile; nothing to open"
+      elif sh -c "$cmd" >"$RUN/mail.log" 2>&1; then
+        : >"$RUN/mail.opened"
+      else
+        echo "mail: [mail] open failed (log: .services/mail.log)" >&2
+        rc=1
+      fi
+      continue
+      ;;
     watcher)
       # The venv's binary, not `uv run`: the pid must be harvest's, since it is the one that
       # gets stop.sh's SIGTERM and exits cleanly. The log starts empty on every start:
@@ -23,3 +40,4 @@ for s in $(targets "$@"); do
   esac
   echo $! >"$RUN/$s.pid"
 done
+exit $rc

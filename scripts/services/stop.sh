@@ -9,6 +9,22 @@ rc=0
 list=("$@")
 [ $# -eq 0 ] && list=("${SERVICES[@]}")
 for s in "${list[@]}"; do
+  if [ "$s" = mail ]; then
+    # Only what up.sh opened. [mail] close is expected to verify (mailkit's and paddock's do).
+    [ -f "$RUN/mail.opened" ] || continue
+    cmd=$(mail_cmd close)
+    if [ -z "$cmd" ]; then
+      echo "mail: no [mail] close in the profile; left open" >&2
+      rc=1
+    elif sh -c "$cmd" >>"$RUN/mail.log" 2>&1; then
+      rm -f "$RUN/mail.opened"
+      echo "mail: closed"
+    else
+      echo "mail: [mail] close failed; STILL open (log: .services/mail.log)" >&2
+      rc=1
+    fi
+    continue
+  fi
   [ -f "$RUN/$s.pid" ] || continue
   pid=$(cat "$RUN/$s.pid")
   kill "$pid" 2>/dev/null || true

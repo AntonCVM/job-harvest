@@ -95,9 +95,11 @@ To read the application mail (optional), the procedures expect a local mirror wi
 
 **Ingesting the captures without having to remember:** `scripts/services/up.sh` starts the
 watcher (`harvest ingest --watch`), which ingests whatever is there and then each capture as it
-arrives; `scripts/services/stop.sh` stops it and `status.sh` says whether it is running. With `wt`
-and workmux (optional) the project's session starts and stops it (`wt session up` / `down`), and
-it runs only once, in the main worktree (`worktree.toml`).
+arrives; `scripts/services/stop.sh` stops it and `status.sh` says whether it is running. The same
+scripts open the mailbox mirror (the `mail` service: `[mail] open` of the profile, which can also
+sync) and close it again, only if they opened it. With `wt` and workmux (optional) the project's
+session starts and stops both (`wt session up` / `down`), and they run only once, in the main
+worktree (`worktree.toml`).
 
 The procedures in `docs/` are written to be followed by a person or an agent. Agents load them
 with the skills in `.agents/skills/` (with a symlink in `.claude/skills/` for Claude Code), which
